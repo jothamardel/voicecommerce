@@ -15,7 +15,7 @@
     "build": "npm run build:server && npm run build:client",
     "build:server": "prisma generate && nest build",
     "build:client": "npm --prefix client run build",
-    "start": "prisma db push --skip-generate && node dist/main.js",
+    "start": "DATABASE_URL=${DATABASE_URL:-file:./dev.db} prisma db push --skip-generate && node dist/main.js",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:setup": "prisma db push && prisma db seed",

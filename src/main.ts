@@ -11,6 +11,7 @@ import { appConfig } from './config';
 import { VoiceWsServer } from './twilio/voice-ws.server';
 
 async function bootstrap() {
+  process.env.DATABASE_URL ||= 'file:./dev.db';
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 

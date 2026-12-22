@@ -41,6 +41,8 @@ export class TwilioController {
     const greeting = buildWelcomeGreeting(ctx);
     const wsUrl = this.buildWsUrl(req, { mode, orderId, listingId, driverId });
 
+    this.logger.log(`TwiML ${req.method} mode=${mode} callSid=${body.CallSid ?? 'n/a'} ws=${wsUrl}`);
+
     const voice = appConfig.voice();
     const attrs: Record<string, string | undefined> = {
       url: wsUrl,
@@ -50,7 +52,7 @@ export class TwilioController {
       voice: voice.voice,
       transcriptionProvider: voice.transcriptionProvider,
       dtmfDetection: 'true',
-      interruptible: 'true',
+      interruptible: 'any',
     };
 
     const params: Record<string, string | undefined> = { mode, orderId, listingId, driverId, callerPhone };

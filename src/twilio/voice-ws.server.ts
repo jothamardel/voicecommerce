@@ -182,7 +182,9 @@ export class VoiceWsServer {
             promptBuffer = '';
             if (!utterance) return;
 
+            this.logger.log(`[${callSid}] Caller: "${utterance}"`);
             const result = await this.agent.respond(session!, utterance);
+            this.logger.log(`[${callSid}] Agent: "${result.reply}"`);
             if (isSimulator) {
               for (const t of result.toolsExecuted) sendJson({ type: 'meta', event: 'tool', tool: t });
             }
