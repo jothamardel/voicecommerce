@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { formatClock, formatElapsedSla, formatNaira, formatQty, shortId, singularUnit } from '../format';
-import type { EventType, HubState, Order, SimulatorLaunch } from '../types';
+import type { EventType, HubState, Listing, Order, SimulatorLaunch } from '../types';
+import { EditFarmerModal } from './EditFarmerModal';
 import { RouteProgressRail } from './RouteProgressRail';
 
 interface Props {
@@ -31,6 +32,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [feedFilter, setFeedFilter] = useState<'ALL' | 'CALLS' | 'TOOLS' | 'STATUS' | 'SMS'>('ALL');
   const [resetting, setResetting] = useState(false);
+  const [editingListing, setEditingListing] = useState<Listing | null>(null);
 
   // Smooth 1s elapsed-time SLA ticker
   useEffect(() => {
@@ -367,7 +369,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
               <h2 id="inventory-heading" className="text-lg font-bold text-canopy-deep">
                 Produce Inventory ({state.listings.length})
               </h2>
-              <span className="text-xs text-muted">One-click outbound farmer stock check</span>
+              <span className="text-xs text-muted">Edit farmer contact or run live stock check</span>
             </div>
 
             <div className="rounded-2xl border border-rule bg-paper overflow-hidden shadow-xs">
@@ -375,10 +377,10 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                 <table className="w-full text-left text-xs">
                   <thead className="bg-cream/90 border-b border-rule text-[11px] uppercase tracking-wider text-muted">
                     <tr>
-                      <th className="px-4 py-3 font-semibold">Produce &amp; Farm</th>
+                      <th className="px-4 py-3 font-semibold">Produce &amp; Farmer</th>
                       <th className="px-4 py-3 font-semibold">Stock</th>
                       <th className="px-4 py-3 font-semibold">Unit Price</th>
-                      <th className="px-4 py-3 font-semibold text-right">Voice Check-In</th>
+                      <th className="px-4 py-3 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rule/70">
@@ -389,6 +391,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                           <div className="text-[11px] text-muted">
                             {l.farmerName} · {l.location}
                           </div>
+                          <div className="font-mono text-[10px] text-muted/85">{l.farmerPhone}</div>
                         </td>
                         <td className="px-4 py-3 tabular-nums">
                           <span
@@ -405,14 +408,23 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                           {formatNaira(l.pricePerUnit)}/{singularUnit(l.unit)}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            disabled={busyKey === `checkin-${l.id}`}
-                            onClick={() => handleCheckStock(l.id, l.produce, l.farmerName)}
-                            className="rounded-lg border border-canopy/30 bg-white px-3 py-1.5 text-xs font-semibold text-canopy-deep transition-colors hover:bg-canopy hover:text-cream disabled:opacity-50"
-                          >
-                            {busyKey === `checkin-${l.id}` ? 'Dialing…' : 'Check Stock'}
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEditingListing(l)}
+                              className="rounded-lg border border-rule bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-canopy/40 hover:bg-cream"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyKey === `checkin-${l.id}`}
+                              onClick={() => handleCheckStock(l.id, l.produce, l.farmerName)}
+                              className="rounded-lg border border-canopy/30 bg-white px-3 py-1.5 text-xs font-semibold text-canopy-deep transition-colors hover:bg-canopy hover:text-cream disabled:opacity-50"
+                            >
+                              {busyKey === `checkin-${l.id}` ? 'Dialing…' : 'Check Stock'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -498,6 +510,22 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
           </ol>
         </aside>
       </div>
+
+      <EditFarmerModal
+        listing={editingListing}
+        allListings={state.listings}
+        onClose={() => setEditingListing(null)}
+        onSaved={(updated, updatedCount) => {
+          setEditingListing(null);
+          onRefresh();
+          onToast(
+            updatedCount > 1
+              ? `Updated ${updated.farmerName}'s name & phone across ${updatedCount} listings.`
+              : `Updated farmer details for ${updated.produce} (${updated.farmerName}).`,
+            'ok',
+          );
+        }}
+      />
     </div>
   );
 }

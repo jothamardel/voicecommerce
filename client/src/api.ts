@@ -1,4 +1,4 @@
-import type { CallResult, Driver, HubState, Order } from './types';
+import type { CallResult, Driver, HubState, Listing, Order } from './types';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -52,6 +52,21 @@ export const api = {
 
   checkInListing: (listingId: string) =>
     request<CallResult>(`/api/checkin/${encodeURIComponent(listingId)}`, { method: 'POST' }),
+
+  updateFarmerDetails: (
+    listingId: string,
+    body: {
+      farmerName: string;
+      farmerPhone: string;
+      location: string;
+      availability: string;
+      applyToAllFarmerListings: boolean;
+    },
+  ) =>
+    request<{ listing: Listing; updatedCount: number }>(
+      `/api/listings/${encodeURIComponent(listingId)}/farmer`,
+      { method: 'PATCH', body: JSON.stringify(body) },
+    ),
 
   resetDemo: () => request<{ ok: boolean }>('/api/reset', { method: 'POST' }),
 };
