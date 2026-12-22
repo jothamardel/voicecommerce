@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  /* @voicecommerce_emblem tokens */
+  --color-canopy: #0D4A2E;
+  --color-canopy-deep: #072E1C;
+  --color-canopy-mid: #145D3B;
+  --color-canopy-tint: #E5EFE9;
+  --color-amber: #F2A65A;
+  --color-amber-deep: #C47323;
+  --color-amber-soft: #FDF1E2;
+  --color-cream: #F4F1E6;
+  --color-paper: #FBF9F2;
+  --color-ink: #102318;
+  --color-muted: #4E6658;
+  --color-rule: #DAD4C3;
+  --color-alert: #B83A2D;
+
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+}
+
+dialog::backdrop {
+  background-color: rgba(7, 46, 28, 0.58);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Post-interaction form validation via :user-invalid */
+input:user-invalid,
+select:user-invalid {
+  border-color: var(--color-alert);
+  background-color: #FDF2F1;
+}
+
+.vc-error-msg {
+  display: none;
+}
+
+input:user-invalid + .vc-error-msg,
+select:user-invalid + .vc-error-msg {
+  display: block;
+}
+
+/* Subtle amber pulse ring for active voice calls — respects reduced motion */
+@keyframes vc-amber-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242, 166, 90, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(242, 166, 90, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 166, 90, 0);
+  }
+}
+
+.vc-pulse-amber {
+  animation: vc-amber-pulse 1.9s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-pulse-amber {
+    animation: none;
+  }
+}
+
+/* Subtle telemetry scrollbar */
+.vc-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.vc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(244, 241, 230, 0.2);
+  border-radius: 9999px;
+}
+
+.vc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+

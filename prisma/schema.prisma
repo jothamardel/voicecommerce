@@ -1,0 +1,86 @@
+// VoiceCommerce — Hub-and-Spoke data model (SQLite)
+// Village farm -> VoiceCommerce Center, Jos (QA) -> City buyer
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model DeliveryRoute {
+  id            String   @id @default(cuid())
+  origin        String   @default("VoiceCommerce Center, Jos")
+  destination   String
+  fixedFee      Float
+  estimatedTime String
+  drivers       Driver[]
+  orders        Order[]
+}
+
+model Driver {
+  id          String        @id @default(cuid())
+  name        String
+  phone       String
+  routeId     String
+  route       DeliveryRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  vehicleType String
+  isAvailable Boolean       @default(true)
+  orders      Order[]
+
+  @@index([routeId])
+}
+
+model Listing {
+  id           String   @id @default(cuid())
+  produce      String
+  quantity     Float
+  unit         String
+  pricePerUnit Float
+  currency     String   @default("NGN")
+  location     String
+  availability String
+  farmerName   String
+  farmerPhone  String
+  status       String   @default("ACTIVE") // ACTIVE | SOLD_OUT
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+}
+
+model Order {
+  id                  String        @id @default(cuid())
+  listingId           String
+  listing             Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  routeId             String
+  route               DeliveryRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  driverId            String?
+  driver              Driver?       @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  quantity            Float
+  produceSubtotal     Float
+  deliveryFee         Float
+  totalPrice          Float
+  buyerName           String
+  buyerPhone          String
+  destinationPark     String
+  farmerDropoffWindow String?
+  driverPickupWindow  String?
+  status              String        @default("PENDING_FARMER_PREP") // PENDING_FARMER_PREP | EN_ROUTE_TO_HUB | QA_VERIFIED | DRIVER_ASSIGNED
+  createdAt           DateTime      @default(now())
+
+  @@index([status])
+  @@index([listingId])
+}
+
+model EventLog {
+  id        String   @id @default(cuid())
+  type      String // CALL_INBOUND | CALL_OUTBOUND | TOOL_CALL | SMS_SIMULATED | STATUS_CHANGE
+  message   String
+  metadata  String? // JSON string
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
