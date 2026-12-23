@@ -120,16 +120,22 @@ export function OrderModal({
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
+      style={{ ['--sheet-max' as string]: '36rem' }}
       onClose={() => {
         if (dialogRef.current) dialogRef.current.returnValue = '';
         onClose();
       }}
-      className="w-[min(36rem,calc(100vw-2rem))] rounded-3xl border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
+      className="vc-sheet border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
     >
       {listing && (
         <div className="flex flex-col">
+          {/* Mobile sheet drag handle */}
+          <div aria-hidden="true" className="sm:hidden flex justify-center pt-2.5">
+            <span className="h-1 w-10 rounded-full bg-rule" />
+          </div>
+
           {/* Header with produce thumbnail */}
-          <div className="flex items-center justify-between gap-4 border-b border-rule/80 px-6 py-5">
+          <div className="flex items-center justify-between gap-3 border-b border-rule/80 px-5 sm:px-6 py-4 sm:py-5">
             <div className="flex items-center gap-3.5 min-w-0">
               <img
                 src={produceImage(listing.produce)}
@@ -161,10 +167,10 @@ export function OrderModal({
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5">
             {/* Quantity Stepper Row */}
             <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-canvas border border-rule/80 p-4">
-              <div className="flex-1 min-w-[10rem]">
+              <div className="flex-1 min-w-[9rem]">
                 <label htmlFor={qtyId} className="block text-xs font-semibold text-ink">
                   Quantity ({listing.unit})
                 </label>
@@ -181,7 +187,7 @@ export function OrderModal({
                   autoFocus
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-rule bg-white px-3.5 py-2 text-sm font-bold tabular-nums text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
+                  className="mt-2 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm font-bold tabular-nums text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Enter a quantity between 1 and {formatQty(listing.quantity)}.
@@ -252,7 +258,7 @@ export function OrderModal({
                   placeholder="e.g. Amina Bello"
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/50 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-muted/50 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Enter your name (at least 2 characters).
@@ -272,7 +278,7 @@ export function OrderModal({
                   placeholder="0803 000 1122 or +234..."
                   value={buyerPhone}
                   onChange={(e) => setBuyerPhone(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/50 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-muted/50 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Enter a valid phone number so you can track your order.
@@ -311,18 +317,18 @@ export function OrderModal({
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-1">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
+                className="w-full sm:w-auto rounded-xl px-4 py-3 sm:py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting || numericQty <= 0}
-                className="rounded-xl bg-canopy px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-canopy-mid disabled:opacity-50"
+                className="w-full sm:w-auto rounded-xl bg-canopy px-6 py-3 sm:py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-canopy-mid disabled:opacity-50"
               >
                 {submitting ? 'Confirming Order…' : `Confirm Order · ${formatNaira(lockedTotal)}`}
               </button>

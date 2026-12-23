@@ -109,16 +109,17 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
+      style={{ ['--sheet-max' as string]: '34rem' }}
       onClose={() => {
         if (dialogRef.current) dialogRef.current.returnValue = '';
         onClose();
       }}
-      className="w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
+      className="vc-sheet border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
     >
       {listing && (
         <div className="flex flex-col">
           {/* Header */}
-          <div className="flex items-start justify-between gap-4 bg-canopy px-6 py-5 text-cream rounded-t-2xl">
+          <div className="flex items-start justify-between gap-4 bg-canopy px-5 sm:px-6 py-4 sm:py-5 text-cream rounded-t-3xl sm:rounded-t-2xl">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
                 Hub Directory · Supplier Details
@@ -142,7 +143,7 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5">
             {/* Farmer Identity (can apply across all listings) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -158,7 +159,7 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
                   autoFocus
                   value={farmerName}
                   onChange={(e) => setFarmerName(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm font-medium text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm font-medium text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Error: Enter a farmer name (at least 2 characters).
@@ -178,7 +179,7 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
                   placeholder="+2348030001122"
                   value={farmerPhone}
                   onChange={(e) => setFarmerPhone(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 font-mono text-sm text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 sm:py-2 font-mono text-base sm:text-sm text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Error: Enter a valid phone number (at least 7 digits).
@@ -224,7 +225,7 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
                   minLength={2}
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Error: Enter a farm location (at least 2 characters).
@@ -246,7 +247,7 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
                   minLength={2}
                   value={availability}
                   onChange={(e) => setAvailability(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                   Error: Enter availability details.
@@ -260,18 +261,18 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-1">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="rounded-lg border border-rule bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream"
+                className="w-full sm:w-auto rounded-xl border border-rule bg-white px-4 py-3 sm:py-2 text-sm font-semibold text-ink transition-colors hover:bg-cream"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-canopy px-5 py-2 text-sm font-bold text-cream shadow-xs transition-colors hover:bg-canopy-mid disabled:opacity-50"
+                className="w-full sm:w-auto rounded-xl bg-canopy px-5 py-3 sm:py-2 text-sm font-bold text-cream shadow-xs transition-colors hover:bg-canopy-mid disabled:opacity-50"
               >
                 {submitting ? 'Saving…' : 'Save Details'}
               </button>

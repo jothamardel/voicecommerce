@@ -60,16 +60,16 @@ export function MarketplaceView({
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-9 sm:space-y-12 min-w-0">
       {/* Editorial Storefront Header + Search */}
-      <section className="pt-2 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-canopy-tint px-3 py-1 text-xs font-semibold text-canopy">
-              <span className="h-1.5 w-1.5 rounded-full bg-canopy" />
-              {state.hubName} · Plateau State Hub
+      <section className="pt-1 sm:pt-2 space-y-5 sm:space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 sm:gap-6">
+          <div className="max-w-2xl space-y-2.5 min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full bg-canopy-tint px-3 py-1 text-[11px] sm:text-xs font-semibold text-canopy">
+              <span className="h-1.5 w-1.5 rounded-full bg-canopy shrink-0" />
+              <span className="truncate">{state.hubName} · Plateau State Hub</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-[1.12]">
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink leading-[1.14]">
               Farm to city by voice. No apps, no middlemen.
             </h1>
             <p className="text-sm sm:text-base text-muted leading-relaxed">
@@ -78,7 +78,7 @@ export function MarketplaceView({
             </p>
           </div>
 
-          {/* Search Field */}
+          {/* Search Field (16px text-base on mobile prevents iOS Safari auto-zoom) */}
           <div className="w-full lg:w-[24rem] shrink-0">
             <label htmlFor="market-search" className="sr-only">
               Search produce, town, or farmer
@@ -103,17 +103,17 @@ export function MarketplaceView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search maize, tomatoes, Bokkos, farmer…"
-                className="w-full rounded-2xl border border-canopy/12 bg-white py-3 pl-10 pr-4 text-sm text-ink placeholder:text-muted/65 shadow-xs transition-all focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
+                className="w-full rounded-2xl border border-canopy/12 bg-white py-3 pl-10 pr-4 text-base sm:text-sm text-ink placeholder:text-muted/65 shadow-xs transition-all focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
               />
             </div>
           </div>
         </div>
 
-        {/* Fixed Delivery Rate Ribbon */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-canopy/8 bg-white/80 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+        {/* Fixed Delivery Rate Ribbon: clean 2-col cards on mobile, single bar on sm+ */}
+        <div className="rounded-2xl border border-canopy/8 bg-white/85 p-3.5 sm:px-4 sm:py-3 space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-3">
+          <div className="space-y-2 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 text-xs">
             <span className="font-semibold text-canopy-deep flex items-center gap-1.5">
-              <svg className="h-4 w-4 text-canopy" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <svg className="h-4 w-4 text-canopy shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
                   d="M3 6.5h9.5v7H3v-7zm9.5 2h2.7l1.8 2.2v2.8h-4.5v-5zM6.5 15a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm8 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"
                   stroke="currentColor"
@@ -121,15 +121,17 @@ export function MarketplaceView({
                   strokeLinejoin="round"
                 />
               </svg>
-              Fixed Delivery from Jos Hub:
+              Fixed Delivery from Jos Hub
             </span>
-            {state.routes.map((route) => (
-              <span key={route.id} className="text-muted">
-                <strong className="font-semibold text-ink">{route.destination.replace(/,\s*Jos$/i, '')}</strong>{' '}
-                <span className="tabular-nums font-medium text-canopy">{formatNaira(route.fixedFee)}</span>
-                <span className="text-muted/75"> · {route.estimatedTime}</span>
-              </span>
-            ))}
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:contents">
+              {state.routes.map((route) => (
+                <span key={route.id} className="text-muted truncate">
+                  <strong className="font-semibold text-ink">{route.destination.replace(/,\s*Jos$/i, '')}</strong>{' '}
+                  <span className="tabular-nums font-medium text-canopy">{formatNaira(route.fixedFee)}</span>
+                  <span className="hidden sm:inline text-muted/75"> · {route.estimatedTime}</span>
+                </span>
+              ))}
+            </div>
           </div>
 
           <button
@@ -143,9 +145,9 @@ export function MarketplaceView({
       </section>
 
       {/* Filter & Sort Controls + Product Grid */}
-      <section aria-labelledby="catalog-heading" className="space-y-5">
+      <section aria-labelledby="catalog-heading" className="space-y-4 sm:space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="catalog-heading" className="text-xl font-extrabold text-ink">
+          <h2 id="catalog-heading" className="text-lg sm:text-xl font-extrabold text-ink">
             Available Produce
           </h2>
           <span className="text-xs text-muted">
@@ -153,8 +155,9 @@ export function MarketplaceView({
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          {/* Horizontally swipeable chip bar on mobile, wraps cleanly on sm+ */}
+          <div className="flex flex-nowrap overflow-x-auto vc-no-scrollbar -mx-4 px-4 pb-0.5 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -162,7 +165,7 @@ export function MarketplaceView({
                 setVerifiedOnly(false);
                 setInStockOnly(false);
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-semibold transition-colors ${
                 selectedLocation === 'ALL' && !verifiedOnly && !inStockOnly
                   ? 'bg-canopy text-white'
                   : 'bg-white border border-canopy/10 text-muted hover:text-ink hover:border-canopy/25'
@@ -174,7 +177,7 @@ export function MarketplaceView({
             <button
               type="button"
               onClick={() => setInStockOnly((v) => !v)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-semibold transition-colors ${
                 inStockOnly
                   ? 'bg-canopy text-white'
                   : 'bg-white border border-canopy/10 text-muted hover:text-ink hover:border-canopy/25'
@@ -186,7 +189,7 @@ export function MarketplaceView({
             <button
               type="button"
               onClick={() => setVerifiedOnly((v) => !v)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-semibold transition-colors ${
                 verifiedOnly
                   ? 'bg-canopy text-white'
                   : 'bg-white border border-canopy/10 text-muted hover:text-ink hover:border-canopy/25'
@@ -200,7 +203,7 @@ export function MarketplaceView({
                 key={loc}
                 type="button"
                 onClick={() => setSelectedLocation((curr) => (curr === loc ? 'ALL' : loc))}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`shrink-0 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-semibold transition-colors ${
                   selectedLocation === loc
                     ? 'bg-canopy text-white'
                     : 'bg-white border border-canopy/10 text-muted hover:text-ink hover:border-canopy/25'
@@ -211,7 +214,7 @@ export function MarketplaceView({
             ))}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
             <label htmlFor="market-sort" className="text-xs text-muted">
               Sort
             </label>
@@ -219,7 +222,7 @@ export function MarketplaceView({
               id="market-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="rounded-xl border border-canopy/12 bg-white px-3 py-1.5 text-xs font-semibold text-ink focus:border-canopy focus:outline-none"
+              className="rounded-xl border border-canopy/12 bg-white px-3 py-2 sm:py-1.5 text-sm sm:text-xs font-semibold text-ink focus:border-canopy focus:outline-none"
             >
               <option value="newest">Freshly Listed</option>
               <option value="price_asc">Price: Low to High</option>

@@ -81,13 +81,17 @@ export function PhoneLoginModal({ open, initialPhone, onClose, onSignedIn }: Pro
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
+      style={{ ['--sheet-max' as string]: '27rem' }}
       onClose={() => {
         if (dialogRef.current) dialogRef.current.returnValue = '';
         onClose();
       }}
-      className="w-[min(27rem,calc(100vw-2rem))] rounded-3xl border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
+      className="vc-sheet border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
     >
-      <div className="p-6 sm:p-7 space-y-5">
+      <div aria-hidden="true" className="sm:hidden flex justify-center pt-2.5">
+        <span className="h-1 w-10 rounded-full bg-rule" />
+      </div>
+      <div className="p-5 sm:p-7 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             <span className="inline-flex items-center rounded-full bg-canopy-tint px-2.5 py-0.5 text-[11px] font-semibold text-canopy">
@@ -130,7 +134,7 @@ export function PhoneLoginModal({ open, initialPhone, onClose, onSignedIn }: Pro
               placeholder="0803 000 1122"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-rule bg-canvas px-4 py-3 text-sm font-medium text-ink placeholder:text-muted/50 focus:border-canopy focus:bg-white focus:outline-none focus:ring-2 focus:ring-canopy/15"
+              className="mt-2 w-full rounded-xl border border-rule bg-canvas px-4 py-3 text-base sm:text-sm font-medium text-ink placeholder:text-muted/50 focus:border-canopy focus:bg-white focus:outline-none focus:ring-2 focus:ring-canopy/15"
             />
             <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
               Enter a valid phone number (at least 7 digits).

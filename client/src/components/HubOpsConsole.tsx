@@ -188,9 +188,14 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
-          {kpis.map((kpi) => (
-            <div key={kpi.label} className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5">
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+          {kpis.map((kpi, idx) => (
+            <div
+              key={kpi.label}
+              className={`rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5 ${
+                idx === kpis.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+              }`}
+            >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[11px] font-medium text-cream/70">{kpi.label}</span>
                 {kpi.liveDot && <span className="h-2 w-2 rounded-full bg-amber vc-pulse-amber" />}
@@ -209,7 +214,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
 
       {/* Main Split: Left (Order Queue + Inventory), Right (Sticky Live Telemetry Feed) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 min-w-0 space-y-6">
           {/* Order Queue */}
           <section aria-labelledby="queue-heading" className="space-y-3">
             <div className="flex items-center justify-between">
@@ -297,15 +302,15 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                   </div>
 
                   {/* State-Gated Actions */}
-                  <div className="pt-3 border-t border-rule/80 flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="pt-3 border-t border-rule/80 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
                       {order.status === 'PENDING_FARMER_PREP' && (
                         <>
                           <button
                             type="button"
                             disabled={busyKey === `farmer-${order.id}`}
                             onClick={() => handleCallFarmer(order)}
-                            className="rounded-lg bg-canopy px-3.5 py-2 text-xs font-bold text-cream transition-colors hover:bg-canopy-mid disabled:opacity-50"
+                            className="w-full sm:w-auto rounded-xl bg-canopy px-4 py-2.5 sm:py-2 text-xs font-bold text-cream transition-colors hover:bg-canopy-mid disabled:opacity-50"
                           >
                             {busyKey === `farmer-${order.id}` ? 'Dialing…' : 'Call Farmer'}
                           </button>
@@ -314,7 +319,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                             disabled={busyKey === `confirm-${order.id}`}
                             onClick={() => handleConfirmFarmerManual(order)}
                             title="Manual demo override if the live farmer call fails"
-                            className="rounded-lg border border-rule bg-white px-3 py-2 text-xs font-semibold text-muted transition-colors hover:border-canopy/40 hover:text-ink disabled:opacity-50"
+                            className="w-full sm:w-auto rounded-xl border border-rule bg-white px-3.5 py-2.5 sm:py-2 text-xs font-semibold text-muted transition-colors hover:border-canopy/40 hover:text-ink disabled:opacity-50"
                           >
                             {busyKey === `confirm-${order.id}` ? 'Saving…' : 'Mark Farmer Confirmed'}
                           </button>
@@ -326,7 +331,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                           type="button"
                           disabled={busyKey === `qa-${order.id}`}
                           onClick={() => handlePassQa(order)}
-                          className="rounded-lg bg-amber px-4 py-2 text-xs font-extrabold text-canopy-deep shadow-xs transition-colors hover:bg-amber/90 disabled:opacity-50"
+                          className="w-full sm:w-auto rounded-xl bg-amber px-4 py-2.5 sm:py-2 text-xs font-extrabold text-canopy-deep shadow-xs transition-colors hover:bg-amber/90 disabled:opacity-50"
                         >
                           {busyKey === `qa-${order.id}` ? 'Passing QA & Dialing…' : 'Pass QA & Dispatch Driver'}
                         </button>
@@ -338,7 +343,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                             type="button"
                             disabled={busyKey === `qa-${order.id}`}
                             onClick={() => handlePassQa(order)}
-                            className="rounded-lg bg-amber px-3.5 py-2 text-xs font-bold text-canopy-deep transition-colors hover:bg-amber/90 disabled:opacity-50"
+                            className="w-full sm:w-auto rounded-xl bg-amber px-4 py-2.5 sm:py-2 text-xs font-bold text-canopy-deep transition-colors hover:bg-amber/90 disabled:opacity-50"
                           >
                             {busyKey === `qa-${order.id}` ? 'Re-dialing…' : 'Re-dial Route Driver'}
                           </button>
@@ -373,14 +378,65 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
 
           {/* Produce Inventory & Check Stock */}
           <section aria-labelledby="inventory-heading" className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="inventory-heading" className="text-lg font-bold text-canopy-deep">
                 Available Produce ({state.listings.length})
               </h2>
               <span className="text-xs text-muted">Edit farmer contact or run live stock check</span>
             </div>
 
-            <div className="vc-card rounded-3xl overflow-hidden">
+            {/* Mobile (< md): Clean Stacked Produce Cards (zero horizontal table push) */}
+            <div className="md:hidden space-y-3">
+              {state.listings.map((l) => (
+                <article key={l.id} className="vc-card rounded-2xl p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-ink truncate">{l.produce}</h3>
+                      <p className="text-xs text-muted truncate">
+                        {l.farmerName} · {l.location}
+                      </p>
+                      <p className="font-mono text-[11px] text-muted/85 mt-0.5">{l.farmerPhone}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                        l.status === 'SOLD_OUT'
+                          ? 'bg-alert/15 text-alert'
+                          : 'bg-canopy-tint text-canopy-deep'
+                      }`}
+                    >
+                      {l.status === 'SOLD_OUT' ? 'SOLD OUT' : `${formatQty(l.quantity)} ${l.unit}`}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-rule/70">
+                    <span className="font-display text-sm font-extrabold tabular-nums text-canopy-deep">
+                      {formatNaira(l.pricePerUnit)}
+                      <span className="font-sans text-[11px] font-medium text-muted">/{singularUnit(l.unit)}</span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingListing(l)}
+                        className="rounded-xl border border-rule bg-white px-3 py-2 text-xs font-semibold text-ink hover:bg-cream"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyKey === `checkin-${l.id}`}
+                        onClick={() => handleCheckStock(l.id, l.produce, l.farmerName)}
+                        className="rounded-xl border border-canopy/30 bg-white px-3 py-2 text-xs font-semibold text-canopy-deep hover:bg-canopy hover:text-cream disabled:opacity-50"
+                      >
+                        {busyKey === `checkin-${l.id}` ? 'Dialing…' : 'Check Stock'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Desktop (md+): Crisp Produce Table */}
+            <div className="hidden md:block vc-card rounded-3xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-cream/90 border-b border-rule text-[11px] uppercase tracking-wider text-muted">
@@ -446,7 +502,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
         {/* Right Column: Live Call & Tool Telemetry Feed */}
         <aside
           aria-labelledby="telemetry-heading"
-          className="lg:col-span-5 lg:sticky lg:top-20 rounded-2xl bg-canopy-deep text-cream border border-canopy-mid shadow-md overflow-hidden flex flex-col max-h-[calc(100dvh-6.5rem)]"
+          className="lg:col-span-5 min-w-0 lg:sticky lg:top-20 rounded-2xl bg-canopy-deep text-cream border border-canopy-mid shadow-md overflow-hidden flex flex-col max-h-[26rem] lg:max-h-[calc(100dvh-6.5rem)]"
         >
           <div className="px-4 py-3.5 border-b border-white/10 space-y-3">
             <div className="flex items-center justify-between gap-2">

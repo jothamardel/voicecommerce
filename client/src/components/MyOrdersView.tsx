@@ -114,7 +114,7 @@ export function MyOrdersView({
                 placeholder="Enter your phone number"
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-rule bg-canvas px-4 py-3 text-sm font-medium text-ink placeholder:text-muted/50 focus:border-canopy focus:bg-white focus:outline-none focus:ring-2 focus:ring-canopy/15"
+                className="mt-2 w-full rounded-xl border border-rule bg-canvas px-4 py-3 text-base sm:text-sm font-medium text-ink placeholder:text-muted/50 focus:border-canopy focus:bg-white focus:outline-none focus:ring-2 focus:ring-canopy/15"
               />
               <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
                 Enter a valid phone number (at least 7 digits).
@@ -189,7 +189,7 @@ export function MyOrdersView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="rounded-2xl bg-canvas border border-rule/80 px-4 py-3.5">
             <span className="text-xs text-muted">Active Orders</span>
             <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-canopy-deep">
@@ -197,12 +197,12 @@ export function MyOrdersView({
             </p>
           </div>
           <div className="rounded-2xl bg-canvas border border-rule/80 px-4 py-3.5">
-            <span className="text-xs text-muted">Dispatched Orders</span>
+            <span className="text-xs text-muted">Dispatched</span>
             <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-ink">
               {account.summary.completedOrders}
             </p>
           </div>
-          <div className="rounded-2xl bg-canvas border border-rule/80 px-4 py-3.5">
+          <div className="col-span-2 sm:col-span-1 rounded-2xl bg-canvas border border-rule/80 px-4 py-3.5">
             <span className="text-xs text-muted">Total Spent</span>
             <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-ink">
               {formatNaira(account.summary.totalSpent)}
@@ -316,7 +316,7 @@ export function MyOrdersView({
                             quantity: order.quantity,
                           })
                         }
-                        className="rounded-xl border border-canopy/20 bg-white px-4 py-2 text-xs font-bold text-canopy transition-colors hover:bg-canopy hover:text-white"
+                        className="w-full sm:w-auto rounded-xl border border-canopy/20 bg-white px-4 py-2.5 sm:py-2 text-xs font-bold text-canopy transition-colors hover:bg-canopy hover:text-white"
                       >
                         Reorder
                       </button>

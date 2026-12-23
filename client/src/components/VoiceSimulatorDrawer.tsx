@@ -176,8 +176,11 @@ export function VoiceSimulatorDrawer({ launch, state, onClose, onStateMutated }:
   return (
     <aside
       aria-label="Voice Agent Simulator"
-      className="fixed bottom-4 right-4 z-40 w-[min(27rem,calc(100vw-2rem))] rounded-2xl border border-canopy-mid bg-canopy-deep text-cream shadow-2xl flex flex-col max-h-[min(36rem,calc(100dvh-5rem))]"
+      className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-4 sm:right-4 z-40 w-full sm:w-[27rem] rounded-t-3xl sm:rounded-2xl border-t sm:border border-canopy-mid bg-canopy-deep text-cream shadow-2xl flex flex-col max-h-[82dvh] sm:max-h-[min(36rem,calc(100dvh-5rem))] vc-safe-bottom sm:pb-0"
     >
+      <div aria-hidden="true" className="sm:hidden flex justify-center pt-2">
+        <span className="h-1 w-10 rounded-full bg-white/25" />
+      </div>
       {/* Header */}
       <div className="px-4 py-3 border-b border-white/10 flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -294,12 +297,12 @@ export function VoiceSimulatorDrawer({ launch, state, onClose, onStateMutated }:
           disabled={!connected}
           placeholder="Speak as the caller…"
           aria-label="Simulated caller speech"
-          className="flex-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs text-cream placeholder:text-cream/45 focus:border-amber focus:outline-none"
+          className="flex-1 min-w-0 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 sm:py-2 text-base sm:text-xs text-cream placeholder:text-cream/45 focus:border-amber focus:outline-none"
         />
         <button
           type="submit"
           disabled={!connected || !draft.trim() || thinking}
-          className="rounded-xl bg-amber px-3.5 py-2 text-xs font-bold text-canopy-deep transition-colors hover:bg-amber/90 disabled:opacity-40"
+          className="rounded-xl bg-amber px-4 py-2.5 sm:py-2 text-xs font-bold text-canopy-deep transition-colors hover:bg-amber/90 disabled:opacity-40 shrink-0"
         >
           Send
         </button>

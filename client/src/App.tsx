@@ -58,7 +58,7 @@ export function App() {
       if (phone) window.localStorage.setItem(STORAGE_KEY, phone);
       else window.localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // ignore storage quota/privacy mode errors
+      // ignore storage errors
     }
   }, []);
 
@@ -76,7 +76,6 @@ export function App() {
     }
   }, [savedPhone]);
 
-  // Poll live state (and signed-in user's order tracker) every 1.5s
   useEffect(() => {
     let active = true;
     const poll = async () => {
@@ -122,7 +121,6 @@ export function App() {
 
   async function handleOrderPlaced(order: Order) {
     setOrderDraft(null);
-    // Automatically sign the buyer into the phone number they ordered with so tracking is instant
     persistPhone(order.buyerPhone);
     try {
       const updatedAccount = await api.getAccount(order.buyerPhone);
@@ -138,24 +136,31 @@ export function App() {
     );
   }
 
+  function toggleVoice() {
+    setSimulator((curr) =>
+      curr ? null : { mode: 'inbound', title: 'VoiceCommerce Phone Assistant' },
+    );
+  }
+
   const activeOrderCount = account?.summary.activeOrders ?? 0;
+  const awaitingQaCount = state?.metrics.awaitingQa ?? 0;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-canvas text-ink">
-      {/* Clean Storefront Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-canopy/8">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div className="min-h-dvh w-full max-w-full flex flex-col bg-canvas text-ink">
+      {/* Top Bar: Minimal (Logo + Account) on mobile, Full Navigation on md+ */}
+      <header className="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-canopy/8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-2 min-w-0">
           {/* Brand */}
           <button
             type="button"
             onClick={() => setView('market')}
-            className="flex items-center gap-2.5 text-left group shrink-0"
+            className="flex items-center gap-2.5 text-left group min-w-0"
           >
             <span
               aria-hidden="true"
-              className="h-9 w-9 rounded-xl bg-canopy flex items-center justify-center shadow-xs transition-transform group-hover:scale-[1.03]"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-xl bg-canopy flex items-center justify-center shadow-xs shrink-0 transition-transform group-hover:scale-[1.03]"
             >
-              <svg className="h-5 w-5 text-amber" viewBox="0 0 24 24" fill="none">
+              <svg className="h-4 w-4 md:h-5 md:w-5 text-amber" viewBox="0 0 24 24" fill="none">
                 <path
                   d="M4 12h2.5l2-5 3 10 2.5-7 1.5 2H20"
                   stroke="currentColor"
@@ -165,23 +170,23 @@ export function App() {
                 />
               </svg>
             </span>
-            <span className="leading-tight">
-              <span className="block font-display text-base font-extrabold tracking-tight text-canopy-deep">
+            <span className="leading-tight min-w-0">
+              <span className="block font-display text-[15px] md:text-base font-extrabold tracking-tight text-canopy-deep truncate">
                 VoiceCommerce
               </span>
-              <span className="hidden sm:block text-[11px] font-medium text-muted">
+              <span className="hidden sm:block text-[11px] font-medium text-muted truncate">
                 VoiceCommerce Center, Jos
               </span>
             </span>
           </button>
 
-          {/* Customer Navigation */}
-          <nav aria-label="Primary navigation" className="flex items-center gap-1">
+          {/* Desktop Primary Nav (hidden on mobile — lives in bottom tab bar) */}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
             <button
               type="button"
               aria-current={view === 'market' ? 'page' : undefined}
               onClick={() => setView('market')}
-              className={`rounded-full px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                 view === 'market'
                   ? 'bg-canopy-tint text-canopy-deep'
                   : 'text-muted hover:text-ink hover:bg-cream/60'
@@ -193,7 +198,7 @@ export function App() {
               type="button"
               aria-current={view === 'orders' ? 'page' : undefined}
               onClick={() => setView('orders')}
-              className={`rounded-full px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-1.5 ${
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors inline-flex items-center gap-1.5 ${
                 view === 'orders'
                   ? 'bg-canopy-tint text-canopy-deep'
                   : 'text-muted hover:text-ink hover:bg-cream/60'
@@ -208,19 +213,19 @@ export function App() {
             </button>
           </nav>
 
-          {/* Right Controls: Phone Account + Quiet Voice & Hub Staff */}
-          <div className="flex items-center gap-2">
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 shrink-0">
             {account ? (
               <button
                 type="button"
                 onClick={() => setView('orders')}
                 title="View your orders & account"
-                className="inline-flex items-center gap-2 rounded-full border border-canopy/15 bg-canvas px-3 py-1.5 text-xs font-semibold text-canopy-deep transition-colors hover:border-canopy/35"
+                className="inline-flex items-center gap-2 rounded-full border border-canopy/15 bg-canvas px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-canopy-deep transition-colors hover:border-canopy/35 max-w-[10.5rem]"
               >
-                <span className="h-5 w-5 rounded-full bg-canopy text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="h-5 w-5 rounded-full bg-canopy text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                   {(account.displayName?.[0] ?? 'U').toUpperCase()}
                 </span>
-                <span className="hidden sm:inline max-w-[8.5rem] truncate">
+                <span className="truncate">
                   {account.displayName ?? formatDisplayPhone(account.phone)}
                 </span>
               </button>
@@ -228,19 +233,16 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="rounded-full bg-canopy px-3.5 sm:px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-canopy-mid"
+                className="rounded-full bg-canopy px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-canopy-mid min-h-[34px]"
               >
                 Sign In
               </button>
             )}
 
+            {/* Desktop-only secondary Voice & Hub Ops buttons (on mobile these are in the bottom tab bar) */}
             <button
               type="button"
-              onClick={() =>
-                setSimulator((curr) =>
-                  curr ? null : { mode: 'inbound', title: 'VoiceCommerce Phone Assistant' },
-                )
-              }
+              onClick={toggleVoice}
               title="Order or list produce by voice"
               className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-canopy/12 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-canopy/30 hover:bg-cream/50"
             >
@@ -250,26 +252,26 @@ export function App() {
               Voice
             </button>
 
-            <span aria-hidden="true" className="hidden sm:block h-4 w-px bg-rule" />
+            <span aria-hidden="true" className="hidden md:block h-4 w-px bg-rule" />
 
             <button
               type="button"
               aria-current={view === 'hub_ops' ? 'page' : undefined}
               onClick={() => setView((v) => (v === 'hub_ops' ? 'market' : 'hub_ops'))}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 view === 'hub_ops'
                   ? 'bg-canopy-deep text-amber'
                   : 'text-muted hover:text-ink hover:bg-cream/70'
               }`}
             >
               Hub Ops
-              {state && state.metrics.awaitingQa > 0 && (
+              {awaitingQaCount > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
                     view === 'hub_ops' ? 'bg-amber text-canopy-deep' : 'bg-amber-soft text-amber-deep'
                   }`}
                 >
-                  {state.metrics.awaitingQa}
+                  {awaitingQaCount}
                 </span>
               )}
             </button>
@@ -277,12 +279,12 @@ export function App() {
         </div>
       </header>
 
-      {/* Subtle Polite Toast Banner */}
+      {/* Polite Toast Banner */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className={`border-b px-4 py-2.5 text-center text-xs font-semibold flex items-center justify-center gap-3 ${
+          className={`border-b px-4 py-2.5 text-center text-xs font-semibold flex flex-wrap items-center justify-center gap-2.5 ${
             toast.tone === 'err'
               ? 'bg-alert text-white border-alert'
               : toast.tone === 'warn'
@@ -298,7 +300,7 @@ export function App() {
                 toast.onAction?.();
                 setToast(null);
               }}
-              className="rounded-full bg-canopy px-3 py-0.5 text-[11px] font-bold text-white hover:bg-canopy-mid"
+              className="rounded-full bg-canopy px-3 py-1 text-[11px] font-bold text-white hover:bg-canopy-mid"
             >
               {toast.actionLabel}
             </button>
@@ -306,16 +308,20 @@ export function App() {
         </div>
       )}
 
-      {/* Main Page Container */}
-      <main className={`flex-1 mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 ${view === 'hub_ops' ? 'max-w-7xl' : 'max-w-6xl'}`}>
+      {/* Main Content */}
+      <main
+        className={`flex-1 mx-auto w-full min-w-0 px-4 sm:px-6 pt-6 sm:pt-9 pb-24 md:pb-12 ${
+          view === 'hub_ops' ? 'max-w-7xl' : 'max-w-6xl'
+        }`}
+      >
         {loadError && !state ? (
-          <div className="vc-card rounded-3xl p-10 text-center space-y-3 max-w-md mx-auto">
+          <div className="vc-card rounded-3xl p-8 sm:p-10 text-center space-y-3 max-w-md mx-auto">
             <h1 className="text-lg font-bold text-alert">Unable to reach VoiceCommerce</h1>
             <p className="text-xs text-muted">{loadError}</p>
             <button
               type="button"
               onClick={refresh}
-              className="rounded-xl bg-canopy px-4 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-canopy px-4 py-2.5 text-xs font-bold text-white"
             >
               Retry Connection
             </button>
@@ -349,8 +355,8 @@ export function App() {
         )}
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="border-t border-rule/80 bg-white/60 py-5">
+      {/* Desktop Footer (hidden on mobile where the bottom tab bar lives) */}
+      <footer className="hidden md:block border-t border-rule/80 bg-white/60 py-5">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
           <span>VoiceCommerce · VoiceCommerce Center, Jos · Plateau State</span>
           <div className="flex items-center gap-4">
@@ -367,7 +373,110 @@ export function App() {
         </div>
       </footer>
 
-      {/* Checkout Dialog */}
+      {/* Mobile Bottom Tab Bar (Native App Feel) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-canopy/10 bg-white/96 backdrop-blur-md vc-safe-bottom"
+      >
+        <div className="grid grid-cols-4 h-14 max-w-lg mx-auto">
+          <button
+            type="button"
+            aria-current={view === 'market' ? 'page' : undefined}
+            onClick={() => setView('market')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+              view === 'market' ? 'text-canopy' : 'text-muted'
+            }`}
+          >
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M3 9.5L5 4h14l2 5.5M4 10v9a1 1 0 001 1h14a1 1 0 001-1v-9M9 20v-6h6v6"
+                stroke="currentColor"
+                strokeWidth={view === 'market' ? '2.1' : '1.7'}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Market</span>
+          </button>
+
+          <button
+            type="button"
+            aria-current={view === 'orders' ? 'page' : undefined}
+            onClick={() => setView('orders')}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+              view === 'orders' ? 'text-canopy' : 'text-muted'
+            }`}
+          >
+            <span className="relative">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M6 3h12a1 1 0 011 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 011-1zM9 8h6M9 12h6"
+                  stroke="currentColor"
+                  strokeWidth={view === 'orders' ? '2.1' : '1.7'}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {activeOrderCount > 0 && (
+                <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 rounded-full bg-canopy px-1 text-[9px] font-bold text-white flex items-center justify-center tabular-nums">
+                  {activeOrderCount}
+                </span>
+              )}
+            </span>
+            <span>My Orders</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleVoice}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+              simulator ? 'text-amber-deep' : 'text-muted'
+            }`}
+          >
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"
+                stroke="currentColor"
+                strokeWidth={simulator ? '2.1' : '1.7'}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Voice</span>
+          </button>
+
+          <button
+            type="button"
+            aria-current={view === 'hub_ops' ? 'page' : undefined}
+            onClick={() => setView('hub_ops')}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+              view === 'hub_ops' ? 'text-canopy' : 'text-muted'
+            }`}
+          >
+            <span className="relative">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 6h16M4 12h16M4 18h16M8 6v0M16 12v0M11 18v0"
+                  stroke="currentColor"
+                  strokeWidth={view === 'hub_ops' ? '2.1' : '1.7'}
+                  strokeLinecap="round"
+                />
+                <circle cx="8" cy="6" r="2" fill="currentColor" />
+                <circle cx="16" cy="12" r="2" fill="currentColor" />
+                <circle cx="11" cy="18" r="2" fill="currentColor" />
+              </svg>
+              {awaitingQaCount > 0 && (
+                <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 rounded-full bg-amber px-1 text-[9px] font-extrabold text-canopy-deep flex items-center justify-center tabular-nums">
+                  {awaitingQaCount}
+                </span>
+              )}
+            </span>
+            <span>Hub Ops</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Checkout Bottom Sheet / Dialog */}
       <OrderModal
         draft={orderDraft}
         routes={state?.routes ?? []}
@@ -377,7 +486,7 @@ export function App() {
         onOrderPlaced={handleOrderPlaced}
       />
 
-      {/* Passwordless Phone Login Dialog */}
+      {/* Passwordless Phone Login Bottom Sheet / Dialog */}
       <PhoneLoginModal
         open={loginOpen}
         initialPhone={savedPhone}
@@ -385,7 +494,7 @@ export function App() {
         onSignedIn={handleSignedIn}
       />
 
-      {/* Dockable Voice Assistant Simulator */}
+      {/* Dockable Voice Assistant Drawer */}
       <VoiceSimulatorDrawer
         launch={simulator}
         state={state}
