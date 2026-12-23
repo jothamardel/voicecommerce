@@ -123,6 +123,27 @@ export interface HubState {
   metrics: HubMetrics;
 }
 
+export interface PhoneAccount {
+  phone: string;
+  displayName: string | null;
+  orders: Order[];
+  farmerListings: Listing[];
+  activeCalls: ActiveCall[];
+  summary: {
+    totalOrders: number;
+    activeOrders: number;
+    completedOrders: number;
+    totalSpent: number;
+    farmerListingsCount: number;
+  };
+}
+
+export interface OrderDraft {
+  listing: Listing;
+  routeId?: string;
+  quantity?: number;
+}
+
 export interface CallResult {
   ok: boolean;
   simulated: boolean;
@@ -140,4 +161,3 @@ export interface SimulatorLaunch {
   driverId?: string;
   title?: string;
 }
-

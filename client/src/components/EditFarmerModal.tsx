@@ -113,7 +113,7 @@ export function EditFarmerModal({ listing, allListings, onClose, onSaved }: Prop
         if (dialogRef.current) dialogRef.current.returnValue = '';
         onClose();
       }}
-      className="w-[min(34rem,calc(100vw-2rem))] rounded-2xl border border-rule bg-paper p-0 text-ink shadow-2xl"
+      className="w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
     >
       {listing && (
         <div className="flex flex-col">

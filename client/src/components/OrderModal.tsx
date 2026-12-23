@@ -1,16 +1,25 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api';
-import { formatNaira, formatQty, singularUnit } from '../format';
-import type { DeliveryRoute, Listing, Order } from '../types';
+import { formatNaira, formatQty, produceImage, singularUnit } from '../format';
+import type { DeliveryRoute, Order, OrderDraft } from '../types';
 
 interface Props {
-  listing: Listing | null;
+  draft: OrderDraft | null;
   routes: DeliveryRoute[];
+  defaultBuyerName?: string | null;
+  defaultBuyerPhone?: string | null;
   onClose: () => void;
   onOrderPlaced: (order: Order) => void;
 }
 
-export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
+export function OrderModal({
+  draft,
+  routes,
+  defaultBuyerName,
+  defaultBuyerPhone,
+  onClose,
+  onOrderPlaced,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const qtyId = useId();
@@ -24,19 +33,29 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const listing = draft?.listing ?? null;
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (listing) {
-      setQuantity(String(Math.min(2, Math.max(1, Math.floor(listing.quantity)))));
-      setRouteId((prev) => (routes.some((r) => r.id === prev) ? prev : routes[0]?.id ?? ''));
+    if (draft) {
+      const maxQty = Math.max(1, Math.floor(draft.listing.quantity));
+      const desiredQty = draft.quantity ? Math.min(draft.quantity, maxQty) : Math.min(2, maxQty);
+      setQuantity(String(desiredQty));
+      setRouteId(
+        draft.routeId && routes.some((r) => r.id === draft.routeId)
+          ? draft.routeId
+          : routes[0]?.id ?? '',
+      );
+      if (defaultBuyerName) setBuyerName((prev) => prev || defaultBuyerName);
+      if (defaultBuyerPhone) setBuyerPhone(defaultBuyerPhone);
       setError(null);
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [listing, routes]);
+  }, [draft, routes, defaultBuyerName, defaultBuyerPhone]);
 
   // Safari fallback for closedby="any" light dismiss (Modern Web Guidance)
   useEffect(() => {
@@ -87,8 +106,6 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
         buyerName: buyerName.trim(),
         buyerPhone: buyerPhone.trim(),
       });
-      setBuyerName('');
-      setBuyerPhone('');
       dialogRef.current?.close();
       onOrderPlaced(order);
     } catch (err) {
@@ -107,29 +124,36 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
         if (dialogRef.current) dialogRef.current.returnValue = '';
         onClose();
       }}
-      className="w-[min(36rem,calc(100vw-2rem))] rounded-2xl border border-rule bg-paper p-0 text-ink shadow-2xl"
+      className="w-[min(36rem,calc(100vw-2rem))] rounded-3xl border border-canopy/10 bg-white p-0 text-ink shadow-2xl"
     >
       {listing && (
         <div className="flex flex-col">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-4 bg-canopy px-6 py-5 text-cream rounded-t-2xl">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
-                Upfront Price Lock · Jos Hub Dispatch
-              </p>
-              <h1 id={titleId} className="mt-1 text-xl font-bold leading-tight">
-                Order {listing.produce}
-              </h1>
-              <p className="mt-1 text-xs text-cream/80">
-                {listing.farmerName} · {listing.location} · {formatQty(listing.quantity)} {listing.unit} available @{' '}
-                {formatNaira(listing.pricePerUnit)}/{singularUnit(listing.unit)}
-              </p>
+          {/* Header with produce thumbnail */}
+          <div className="flex items-center justify-between gap-4 border-b border-rule/80 px-6 py-5">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <img
+                src={produceImage(listing.produce)}
+                alt={listing.produce}
+                className="h-14 w-14 rounded-2xl object-cover shrink-0 border border-rule/60"
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-canopy">
+                  Locked Farm + Delivery Price
+                </p>
+                <h1 id={titleId} className="text-xl font-extrabold text-ink leading-tight truncate">
+                  {listing.produce}
+                </h1>
+                <p className="text-xs text-muted truncate">
+                  {listing.farmerName} · {listing.location} · {formatNaira(listing.pricePerUnit)}/
+                  {singularUnit(listing.unit)}
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              aria-label="Close order modal"
-              className="rounded-lg p-1.5 text-cream/80 transition-colors hover:bg-white/10 hover:text-cream focus-visible:outline-2 focus-visible:outline-amber"
+              aria-label="Close checkout"
+              className="rounded-full p-2 text-muted transition-colors hover:bg-cream hover:text-ink"
             >
               <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -137,15 +161,15 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-5" noValidate={false}>
-            {/* Quantity */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor={qtyId} className="block text-xs font-semibold uppercase tracking-wider text-muted">
+          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+            {/* Quantity Stepper Row */}
+            <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-canvas border border-rule/80 p-4">
+              <div className="flex-1 min-w-[10rem]">
+                <label htmlFor={qtyId} className="block text-xs font-semibold text-ink">
                   Quantity ({listing.unit})
                 </label>
                 <span className="block text-[11px] text-muted mt-0.5">
-                  Max {formatQty(listing.quantity)} {listing.unit} in stock
+                  {formatQty(listing.quantity)} {listing.unit} available right now
                 </span>
                 <input
                   id={qtyId}
@@ -157,35 +181,36 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
                   autoFocus
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm font-semibold tabular-nums text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-2 w-full rounded-xl border border-rule bg-white px-3.5 py-2 text-sm font-bold tabular-nums text-ink focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
-                  Error: Enter a quantity between 1 and {formatQty(listing.quantity)}.
+                  Enter a quantity between 1 and {formatQty(listing.quantity)}.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-rule bg-cream/70 px-3.5 py-2.5 flex flex-col justify-center">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Route Origin</span>
-                <span className="mt-0.5 text-sm font-semibold text-canopy-deep">VoiceCommerce Center, Jos</span>
-                <span className="text-[11px] text-muted">Farmer drops off · Hub verifies QA</span>
+              <div className="text-right">
+                <span className="block text-[11px] font-medium text-muted">Produce subtotal</span>
+                <span className="font-display text-xl font-extrabold tabular-nums text-canopy-deep">
+                  {formatNaira(produceSubtotal)}
+                </span>
               </div>
             </div>
 
-            {/* Destination Route Rate Card */}
+            {/* Destination Delivery Park */}
             <fieldset>
-              <legend className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Select Fixed Hub-to-Park Delivery Route
+              <legend className="text-xs font-semibold text-ink">
+                Choose Delivery Destination <span className="font-normal text-muted">(fixed rate from Jos Hub)</span>
               </legend>
-              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {routes.map((route) => {
                   const selected = route.id === selectedRoute?.id;
                   return (
                     <label
                       key={route.id}
-                      className={`cursor-pointer rounded-xl border p-3 transition-all ${
+                      className={`cursor-pointer rounded-2xl border p-3.5 transition-all ${
                         selected
-                          ? 'border-canopy bg-canopy-tint/70 ring-1 ring-canopy'
-                          : 'border-rule bg-white hover:border-canopy/40'
+                          ? 'border-canopy bg-canopy-tint/60 ring-1 ring-canopy'
+                          : 'border-rule bg-white hover:border-canopy/35'
                       }`}
                     >
                       <input
@@ -202,54 +227,20 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
                           {formatNaira(route.fixedFee)}
                         </span>
                       </div>
-                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
-                        <span>Fixed rate</span>
-                        <span className="rounded-full bg-cream px-2 py-0.5 font-medium text-ink">
-                          ETA {route.estimatedTime}
-                        </span>
-                      </div>
+                      <p className="mt-1 text-[11px] text-muted">Est. {route.estimatedTime} after Jos QA</p>
                     </label>
                   );
                 })}
               </div>
             </fieldset>
 
-            {/* Live Upfront Price Breakdown Card */}
-            <div className="rounded-xl bg-canopy-deep px-4 py-3.5 text-cream">
-              <div className="flex items-center justify-between text-xs text-cream/80">
-                <span>
-                  Produce subtotal ({formatQty(numericQty)} {listing.unit} × {formatNaira(listing.pricePerUnit)})
-                </span>
-                <span className="font-semibold tabular-nums text-cream">{formatNaira(produceSubtotal)}</span>
-              </div>
-              <div className="mt-1.5 flex items-center justify-between text-xs text-cream/80">
-                <span>Fixed Hub-to-Park fee ({selectedRoute?.destination ?? '—'})</span>
-                <span className="font-semibold tabular-nums text-cream">{formatNaira(deliveryFee)}</span>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-white/15 flex items-baseline justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-amber">
-                    Locked All-In Total
-                  </span>
-                  {selectedRoute && (
-                    <span className="ml-2 inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-cream">
-                      ETA {selectedRoute.estimatedTime} post-QA
-                    </span>
-                  )}
-                </div>
-                <span className="font-display text-2xl font-extrabold tabular-nums text-amber transition-all">
-                  {formatNaira(lockedTotal)}
-                </span>
-              </div>
-            </div>
-
             {/* Buyer Contact */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor={nameId} className="block text-xs font-semibold uppercase tracking-wider text-muted">
-                  Buyer Name
+                <label htmlFor={nameId} className="block text-xs font-semibold text-ink">
+                  Your Name
                 </label>
-                <span className="block text-[11px] text-muted mt-0.5">Used on hub dispatch sheet</span>
+                <span className="block text-[11px] text-muted mt-0.5">For park pickup &amp; order receipt</span>
                 <input
                   id={nameId}
                   type="text"
@@ -259,36 +250,61 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
                   placeholder="e.g. Amina Bello"
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/50 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
-                  Error: Enter the buyer name (at least 2 characters).
+                  Enter your name (at least 2 characters).
                 </p>
               </div>
               <div>
-                <label htmlFor={phoneId} className="block text-xs font-semibold uppercase tracking-wider text-muted">
-                  Buyer Phone
+                <label htmlFor={phoneId} className="block text-xs font-semibold text-ink">
+                  Phone Number
                 </label>
-                <span className="block text-[11px] text-muted mt-0.5">Format: +2348012345678 or +1555...</span>
+                <span className="block text-[11px] text-muted mt-0.5">Used to sign in &amp; track this order</span>
                 <input
                   id={phoneId}
                   type="tel"
                   required
                   minLength={7}
                   autoComplete="tel"
-                  placeholder="+2348030001122"
+                  placeholder="0803 000 1122 or +234..."
                   value={buyerPhone}
                   onChange={(e) => setBuyerPhone(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/20"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/50 focus:border-canopy focus:outline-none focus:ring-2 focus:ring-canopy/15"
                 />
                 <p className="vc-error-msg mt-1 text-xs font-medium text-alert">
-                  Error: Enter a valid phone number for SMS confirmation.
+                  Enter a valid phone number so you can track your order.
                 </p>
               </div>
             </div>
 
+            {/* All-In Locked Total Summary */}
+            <div className="rounded-2xl bg-canopy-deep px-5 py-4 text-cream">
+              <div className="flex items-center justify-between text-xs text-cream/80">
+                <span>
+                  {formatQty(numericQty)} {listing.unit} {listing.produce}
+                </span>
+                <span className="font-semibold tabular-nums text-cream">{formatNaira(produceSubtotal)}</span>
+              </div>
+              <div className="mt-1 flex items-center justify-between text-xs text-cream/80">
+                <span>Fixed delivery to {selectedRoute?.destination ?? '—'}</span>
+                <span className="font-semibold tabular-nums text-cream">{formatNaira(deliveryFee)}</span>
+              </div>
+              <div className="mt-3 pt-3 border-t border-white/15 flex items-baseline justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold text-amber">Total Locked Price</span>
+                  {selectedRoute && (
+                    <span className="ml-2 text-[11px] text-cream/70">· ETA {selectedRoute.estimatedTime}</span>
+                  )}
+                </div>
+                <span className="font-display text-2xl font-extrabold tabular-nums text-white">
+                  {formatNaira(lockedTotal)}
+                </span>
+              </div>
+            </div>
+
             {error && (
-              <div role="alert" className="rounded-lg border border-alert/30 bg-alert/10 px-3.5 py-2.5 text-xs font-medium text-alert">
+              <div role="alert" className="rounded-xl border border-alert/30 bg-alert/10 px-4 py-2.5 text-xs font-medium text-alert">
                 {error}
               </div>
             )}
@@ -297,16 +313,16 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="rounded-lg border border-rule bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-cream"
+                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-cream hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting || numericQty <= 0}
-                className="rounded-lg bg-amber px-5 py-2.5 text-sm font-bold text-canopy-deep shadow-sm transition-all hover:bg-amber/90 disabled:opacity-50"
+                className="rounded-xl bg-canopy px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-canopy-mid disabled:opacity-50"
               >
-                {submitting ? 'Locking Price…' : `Lock Price · ${formatNaira(lockedTotal)}`}
+                {submitting ? 'Confirming Order…' : `Place Order · ${formatNaira(lockedTotal)}`}
               </button>
             </div>
           </form>
@@ -315,4 +331,3 @@ export function OrderModal({ listing, routes, onClose, onOrderPlaced }: Props) {
     </dialog>
   );
 }
-

@@ -1,7 +1,8 @@
-import { Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
 import { CallRegistry } from '../calls/call-registry.service';
 import { OutboundCallService, PlaceCallResult } from '../calls/outbound-call.service';
 import { EVENT_TYPE, HUB_NAME, LISTING_STATUS, ORDER_STATUS } from '../common/constants';
+import { isValidPhone, normalizePhone, phonesMatch } from '../common/phone';
 import { appConfig } from '../config';
 import { EventsService } from '../prisma/events.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -87,6 +88,60 @@ export class HubService implements OnApplicationBootstrap {
         assignedDrivers: orders.filter((o) => o.status === ORDER_STATUS.DRIVER_ASSIGNED).length,
         activeCalls: activeCalls.length,
         gmvToday: todays.reduce((sum, o) => sum + o.totalPrice, 0),
+      },
+    };
+  }
+
+  async getAccountByPhone(rawPhone: string) {
+    if (!isValidPhone(rawPhone)) {
+      throw new BadRequestException('Please enter a valid phone number (e.g. 0803 000 1122 or +2348030001122)');
+    }
+    const phone = normalizePhone(rawPhone);
+
+    const [allListings, allOrders] = await Promise.all([
+      this.prisma.listing.findMany({ orderBy: [{ status: 'asc' }, { createdAt: 'desc' }] }),
+      this.prisma.order.findMany({
+        include: { listing: true, route: true, driver: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const verifiedBySupplier = new Map<string, number>();
+    for (const o of allOrders) {
+      if (!VERIFIED_STATUSES.includes(o.status)) continue;
+      const key = supplierKey(o.listing.farmerName, o.listing.farmerPhone);
+      verifiedBySupplier.set(key, (verifiedBySupplier.get(key) ?? 0) + 1);
+    }
+
+    const orders = allOrders.filter((o) => phonesMatch(o.buyerPhone, phone));
+    const farmerListings = allListings
+      .filter((l) => phonesMatch(l.farmerPhone, phone))
+      .map((l) => ({
+        ...l,
+        verifiedLoads: verifiedBySupplier.get(supplierKey(l.farmerName, l.farmerPhone)) ?? 0,
+      }));
+
+    const orderIds = new Set(orders.map((o) => o.id));
+    const listingIds = new Set(farmerListings.map((l) => l.id));
+    const activeCalls = this.registry
+      .list()
+      .filter((c) => (c.orderId && orderIds.has(c.orderId)) || (c.listingId && listingIds.has(c.listingId)));
+
+    const displayName = orders[0]?.buyerName ?? farmerListings[0]?.farmerName ?? null;
+    const completedOrders = orders.filter((o) => o.status === ORDER_STATUS.DRIVER_ASSIGNED).length;
+
+    return {
+      phone,
+      displayName,
+      orders,
+      farmerListings,
+      activeCalls,
+      summary: {
+        totalOrders: orders.length,
+        activeOrders: orders.length - completedOrders,
+        completedOrders,
+        totalSpent: orders.reduce((sum, o) => sum + o.totalPrice, 0),
+        farmerListingsCount: farmerListings.length,
       },
     };
   }

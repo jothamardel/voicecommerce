@@ -9,6 +9,7 @@ import { Prisma } from '@prisma/client';
 import { OutboundCallService, PlaceCallResult } from '../calls/outbound-call.service';
 import { ActionSource, EVENT_TYPE, HUB_NAME, LISTING_STATUS, ORDER_STATUS } from '../common/constants';
 import { formatNaira, formatQty, shortId, toNumber } from '../common/format';
+import { isValidPhone, normalizePhone } from '../common/phone';
 import { appConfig } from '../config';
 import { EventsService } from '../prisma/events.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -50,7 +51,10 @@ export class OrdersService {
     if (!input.routeId) throw new BadRequestException('routeId is required');
     if (!(quantity > 0)) throw new BadRequestException('quantity must be greater than 0');
     if (!input.buyerName?.trim()) throw new BadRequestException('buyerName is required');
-    if (!input.buyerPhone?.trim()) throw new BadRequestException('buyerPhone is required');
+    if (!isValidPhone(input.buyerPhone ?? '')) {
+      throw new BadRequestException('Please enter a valid buyer phone number');
+    }
+    const normalizedBuyerPhone = normalizePhone(input.buyerPhone);
 
     const order = await this.prisma.$transaction(async (tx) => {
       const listing = await tx.listing.findUnique({ where: { id: input.listingId } });
@@ -85,7 +89,7 @@ export class OrdersService {
           deliveryFee,
           totalPrice: produceSubtotal + deliveryFee,
           buyerName: input.buyerName.trim(),
-          buyerPhone: input.buyerPhone.trim(),
+          buyerPhone: normalizedBuyerPhone,
           destinationPark: route.destination,
           status: ORDER_STATUS.PENDING_FARMER_PREP,
         },

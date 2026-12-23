@@ -15,6 +15,33 @@ export function singularUnit(unit: string): string {
   return u;
 }
 
+export function produceImage(produce: string): string {
+  const p = produce.toLowerCase();
+  if (p.includes('maize') || p.includes('corn')) return '/produce/maize.jpg';
+  if (p.includes('tomato')) return '/produce/tomatoes.jpg';
+  if (p.includes('potato')) return '/produce/potatoes.jpg';
+  return '/produce/harvest.jpg';
+}
+
+export function formatDisplayPhone(phone: string): string {
+  const clean = phone.trim();
+  const ng = clean.match(/^\+234(\d{3})(\d{3})(\d{4})$/);
+  if (ng) return `+234 ${ng[1]} ${ng[2]} ${ng[3]}`;
+  const us = clean.match(/^\+1(\d{3})(\d{3})(\d{4})$/);
+  if (us) return `+1 (${us[1]}) ${us[2]}-${us[3]}`;
+  return clean;
+}
+
+export function formatOrderDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export function formatElapsedSla(createdAtIso: string, nowMs: number): { label: string; severity: 'normal' | 'warn' | 'urgent' } {
   const diffSec = Math.max(0, Math.floor((nowMs - Date.parse(createdAtIso)) / 1000));
   const hrs = Math.floor(diffSec / 3600);
@@ -34,4 +61,3 @@ export function formatClock(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
-

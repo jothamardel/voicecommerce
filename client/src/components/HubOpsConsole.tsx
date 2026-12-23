@@ -161,19 +161,27 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
               Shift Operations &amp; Voice Telemetry
             </h1>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[11px] font-medium text-cream/90">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  state.config.twilioLive ? 'bg-emerald-400' : 'bg-amber'
+                }`}
+              />
+              {state.config.twilioLive ? 'Twilio Live' : 'Simulation Mode'}
+            </span>
             <button
               type="button"
               onClick={() => onOpenSimulator({ mode: 'inbound', title: 'Inbound Voice Call Simulator' })}
-              className="rounded-lg border border-amber/40 bg-amber/15 px-3 py-1.5 text-xs font-semibold text-amber transition-colors hover:bg-amber/25"
+              className="rounded-xl border border-amber/40 bg-amber/15 px-3 py-1.5 text-xs font-semibold text-amber transition-colors hover:bg-amber/25"
             >
-              Open Voice Simulator
+              Voice Simulator
             </button>
             <button
               type="button"
               disabled={resetting}
               onClick={handleReset}
-              className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-cream/85 transition-colors hover:bg-white/10 disabled:opacity-50"
+              className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-cream/85 transition-colors hover:bg-white/10 disabled:opacity-50"
             >
               {resetting ? 'Resetting…' : 'Reset Demo'}
             </button>
@@ -222,7 +230,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
               return (
                 <article
                   key={order.id}
-                  className="rounded-2xl border border-rule bg-paper p-5 shadow-xs space-y-4"
+                  className="vc-card rounded-3xl p-5 space-y-4"
                 >
                   {/* Top Meta Row */}
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -271,7 +279,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
                   </div>
 
                   {/* Compact 4-node progress rail */}
-                  <RouteProgressRail order={order} activeCall={activeCall} compact />
+                  <RouteProgressRail order={order} activeCall={activeCall} compact variant="ops" />
 
                   {/* Operational Notes */}
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
@@ -372,7 +380,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
               <span className="text-xs text-muted">Edit farmer contact or run live stock check</span>
             </div>
 
-            <div className="rounded-2xl border border-rule bg-paper overflow-hidden shadow-xs">
+            <div className="vc-card rounded-3xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-cream/90 border-b border-rule text-[11px] uppercase tracking-wider text-muted">

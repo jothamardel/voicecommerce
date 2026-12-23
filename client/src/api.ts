@@ -1,4 +1,4 @@
-import type { CallResult, Driver, HubState, Listing, Order } from './types';
+import type { CallResult, Driver, HubState, Listing, Order, PhoneAccount } from './types';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -26,6 +26,15 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getState: () => request<HubState>('/api/state'),
+
+  loginWithPhone: (phone: string) =>
+    request<PhoneAccount>('/api/auth/phone', {
+      method: 'POST',
+      body: JSON.stringify({ phone }),
+    }),
+
+  getAccount: (phone: string) =>
+    request<PhoneAccount>(`/api/account?phone=${encodeURIComponent(phone)}`),
 
   placeOrder: (body: {
     listingId: string;
@@ -70,4 +79,3 @@ export const api = {
 
   resetDemo: () => request<{ ok: boolean }>('/api/reset', { method: 'POST' }),
 };
-

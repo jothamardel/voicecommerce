@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Listing } from '@prisma/client';
 import { ActionSource, EVENT_TYPE, LISTING_STATUS } from '../common/constants';
 import { formatNaira, formatQty, maskPhone, toNumber } from '../common/format';
+import { isValidPhone, normalizePhone } from '../common/phone';
 import { EventsService } from '../prisma/events.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -68,7 +69,7 @@ export class ListingsService {
         location: titleCase(input.location),
         availability: input.availability?.trim() || 'Ready now',
         farmerName: titleCase(input.farmerName),
-        farmerPhone: input.farmerPhone.trim(),
+        farmerPhone: normalizePhone(input.farmerPhone) || input.farmerPhone.trim(),
       },
     });
     await this.events.log(
@@ -163,12 +164,10 @@ export class ListingsService {
       listingData.farmerName = name;
     }
     if (input.farmerPhone !== undefined) {
-      const phone = String(input.farmerPhone).trim().replace(/[\s()-]+/g, '');
-      const digitCount = phone.replace(/\D/g, '').length;
-      if (digitCount < 7 || !/^\+?\d{7,16}$/.test(phone)) {
-        throw new BadRequestException('farmerPhone must be a valid phone number (e.g. +2348030001122)');
+      if (!isValidPhone(input.farmerPhone)) {
+        throw new BadRequestException('farmerPhone must be a valid phone number (e.g. +2348030001122 or 08030001122)');
       }
-      listingData.farmerPhone = phone;
+      listingData.farmerPhone = normalizePhone(input.farmerPhone);
     }
     if (input.location !== undefined) {
       const loc = String(input.location).trim();

@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  /* @voicecommerce_emblem tokens */
+  /* @voicecommerce_emblem tokens — refined Highland Harvest Storefront */
   --color-canopy: #0D4A2E;
-  --color-canopy-deep: #072E1C;
-  --color-canopy-mid: #145D3B;
-  --color-canopy-tint: #E5EFE9;
+  --color-canopy-deep: #083320;
+  --color-canopy-mid: #16603E;
+  --color-canopy-tint: #ECF4EF;
   --color-amber: #F2A65A;
-  --color-amber-deep: #C47323;
-  --color-amber-soft: #FDF1E2;
+  --color-amber-deep: #B86518;
+  --color-amber-soft: #FEF5EA;
+  --color-canvas: #FAF8F3;
   --color-cream: #F4F1E6;
-  --color-paper: #FBF9F2;
-  --color-ink: #102318;
-  --color-muted: #4E6658;
-  --color-rule: #DAD4C3;
-  --color-alert: #B83A2D;
+  --color-paper: #FFFFFF;
+  --color-ink: #112218;
+  --color-muted: #5A6F62;
+  --color-rule: #E6E2D6;
+  --color-alert: #C0392B;
 
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -24,14 +25,39 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-cream);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
+}
+
+/* Soft ambient marketplace elevation */
+.vc-card {
+  background-color: var(--color-paper);
+  border: 1px solid rgba(13, 74, 46, 0.08);
+  box-shadow:
+    0 1px 2px rgba(13, 74, 46, 0.03),
+    0 10px 28px -14px rgba(13, 74, 46, 0.09);
+}
+
+.vc-card-hover {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.vc-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 74, 46, 0.18);
+  box-shadow:
+    0 4px 10px rgba(13, 74, 46, 0.05),
+    0 20px 36px -16px rgba(13, 74, 46, 0.14);
 }
 
 /* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
@@ -42,8 +68,8 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(7, 46, 28, 0.58);
-  backdrop-filter: blur(3px);
+  background-color: rgba(8, 51, 32, 0.45);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -52,7 +78,7 @@ dialog::backdrop {
 input:user-invalid,
 select:user-invalid {
   border-color: var(--color-alert);
-  background-color: #FDF2F1;
+  background-color: #FDF3F2;
 }
 
 .vc-error-msg {
@@ -64,10 +90,10 @@ select:user-invalid + .vc-error-msg {
   display: block;
 }
 
-/* Subtle amber pulse ring for active voice calls — respects reduced motion */
+/* Subtle Harvest Amber pulse ring for live voice calls */
 @keyframes vc-amber-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(242, 166, 90, 0.65);
+    box-shadow: 0 0 0 0 rgba(242, 166, 90, 0.6);
   }
   70% {
     box-shadow: 0 0 0 9px rgba(242, 166, 90, 0);
@@ -85,20 +111,22 @@ select:user-invalid + .vc-error-msg {
   .vc-pulse-amber {
     animation: none;
   }
+  .vc-card-hover:hover {
+    transform: none;
+  }
 }
 
-/* Subtle telemetry scrollbar */
+/* Telemetry scrollbar */
 .vc-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 .vc-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(244, 241, 230, 0.2);
+  background-color: rgba(244, 241, 230, 0.22);
   border-radius: 9999px;
 }
 
 .vc-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
-

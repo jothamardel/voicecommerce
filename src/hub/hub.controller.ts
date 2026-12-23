@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { HubService } from './hub.service';
 import { ListingsService, UpdateFarmerDetailsInput } from './listings.service';
 
@@ -17,6 +17,17 @@ export class HubController {
   @Get('state')
   state() {
     return this.hub.getState();
+  }
+
+  @Post('auth/phone')
+  @HttpCode(200)
+  loginWithPhone(@Body() body: { phone?: string }) {
+    return this.hub.getAccountByPhone(body?.phone ?? '');
+  }
+
+  @Get('account')
+  getAccount(@Query('phone') phone: string) {
+    return this.hub.getAccountByPhone(phone ?? '');
   }
 
   @Patch('listings/:listingId/farmer')
