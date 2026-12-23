@@ -170,7 +170,7 @@ export function App() {
                 VoiceCommerce
               </span>
               <span className="hidden sm:block text-[11px] font-medium text-muted">
-                Jos Fresh Hub
+                VoiceCommerce Center, Jos
               </span>
             </span>
           </button>

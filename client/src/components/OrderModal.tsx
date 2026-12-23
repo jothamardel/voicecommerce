@@ -222,12 +222,14 @@ export function OrderModal({
                         className="sr-only"
                       />
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-semibold text-ink leading-tight">{route.destination}</span>
+                        <span className="text-sm font-semibold text-ink leading-tight">
+                          Jos Hub → {route.destination}
+                        </span>
                         <span className="shrink-0 text-sm font-bold tabular-nums text-canopy-deep">
                           {formatNaira(route.fixedFee)}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-muted">Est. {route.estimatedTime} after Jos QA</p>
+                      <p className="mt-1 text-[11px] text-muted">Fixed fee · Est. {route.estimatedTime} post-QA</p>
                     </label>
                   );
                 })}
@@ -282,17 +284,17 @@ export function OrderModal({
             <div className="rounded-2xl bg-canopy-deep px-5 py-4 text-cream">
               <div className="flex items-center justify-between text-xs text-cream/80">
                 <span>
-                  {formatQty(numericQty)} {listing.unit} {listing.produce}
+                  Produce Subtotal ({formatQty(numericQty)} {listing.unit} {listing.produce})
                 </span>
                 <span className="font-semibold tabular-nums text-cream">{formatNaira(produceSubtotal)}</span>
               </div>
               <div className="mt-1 flex items-center justify-between text-xs text-cream/80">
-                <span>Fixed delivery to {selectedRoute?.destination ?? '—'}</span>
-                <span className="font-semibold tabular-nums text-cream">{formatNaira(deliveryFee)}</span>
+                <span>Delivery (Jos Hub → {selectedRoute?.destination ?? '—'})</span>
+                <span className="font-semibold tabular-nums text-cream">+ {formatNaira(deliveryFee)}</span>
               </div>
               <div className="mt-3 pt-3 border-t border-white/15 flex items-baseline justify-between gap-2">
                 <div>
-                  <span className="text-xs font-semibold text-amber">Total Locked Price</span>
+                  <span className="text-xs font-semibold text-amber">Locked Total</span>
                   {selectedRoute && (
                     <span className="ml-2 text-[11px] text-cream/70">· ETA {selectedRoute.estimatedTime}</span>
                   )}
@@ -322,7 +324,7 @@ export function OrderModal({
                 disabled={submitting || numericQty <= 0}
                 className="rounded-xl bg-canopy px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-canopy-mid disabled:opacity-50"
               >
-                {submitting ? 'Confirming Order…' : `Place Order · ${formatNaira(lockedTotal)}`}
+                {submitting ? 'Confirming Order…' : `Confirm Order · ${formatNaira(lockedTotal)}`}
               </button>
             </div>
           </form>

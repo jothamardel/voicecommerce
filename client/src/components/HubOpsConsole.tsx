@@ -375,7 +375,7 @@ export function HubOpsConsole({ state, onRefresh, onOpenSimulator, onToast }: Pr
           <section aria-labelledby="inventory-heading" className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 id="inventory-heading" className="text-lg font-bold text-canopy-deep">
-                Produce Inventory ({state.listings.length})
+                Available Produce ({state.listings.length})
               </h2>
               <span className="text-xs text-muted">Edit farmer contact or run live stock check</span>
             </div>

@@ -1,6 +1,7 @@
 # VoiceCommerce
 
-**A voice-first agricultural marketplace where farmers list produce, buyers order, and drivers get dispatched by phone call.**
+**Farm to city by voice. No apps, no middlemen.**  
+*Bridging rural infrastructure & digital literacy gaps — a voice-first agricultural marketplace where farmers list produce, buyers order with locked fixed delivery fees, and drivers get dispatched by phone call.*
 
 Built for the **Twilio Voice AI Hackathon (Track 1: The Voice AI Agent)** with **NestJS**, **Twilio Conversation Relay**, **OpenAI tool calling**, **Prisma (SQLite)**, and **React + Vite + Tailwind CSS v4**.
 

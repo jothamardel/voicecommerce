@@ -67,14 +67,14 @@ export function MarketplaceView({
           <div className="max-w-2xl space-y-2.5">
             <div className="inline-flex items-center gap-2 rounded-full bg-canopy-tint px-3 py-1 text-xs font-semibold text-canopy">
               <span className="h-1.5 w-1.5 rounded-full bg-canopy" />
-              Plateau State Farm Direct · Quality Checked in Jos
+              {state.hubName} · Plateau State Hub
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-[1.12]">
-              Fresh highland harvests, delivered at locked fixed rates.
+              Farm to city by voice. No apps, no middlemen.
             </h1>
             <p className="text-sm sm:text-base text-muted leading-relaxed">
-              Order directly from verified Plateau farmers. Every lot is inspected at VoiceCommerce Center, Jos
-              before fixed-fee dispatch to your destination park.
+              Bridging rural infrastructure &amp; digital literacy gaps — bringing fresh farm produce direct from
+              Plateau villages to city consumers with quality checks in Jos and locked fixed delivery rates.
             </p>
           </div>
 
@@ -143,7 +143,16 @@ export function MarketplaceView({
       </section>
 
       {/* Filter & Sort Controls + Product Grid */}
-      <section aria-labelledby="catalog-heading" className="space-y-6">
+      <section aria-labelledby="catalog-heading" className="space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="catalog-heading" className="text-xl font-extrabold text-ink">
+            Available Produce
+          </h2>
+          <span className="text-xs text-muted">
+            Direct farm-gate lots · updated live via phone calls
+          </span>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -203,9 +212,6 @@ export function MarketplaceView({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <h2 id="catalog-heading" className="sr-only">
-              Available produce listings
-            </h2>
             <label htmlFor="market-sort" className="text-xs text-muted">
               Sort
             </label>
@@ -329,7 +335,7 @@ export function MarketplaceView({
                       onClick={() => openCheckout(listing)}
                       className="w-full rounded-xl bg-canopy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-canopy-mid active:scale-[0.99] disabled:bg-rule disabled:text-muted"
                     >
-                      {soldOut ? 'Currently Unavailable' : 'Order Now'}
+                      {soldOut ? 'Currently Unavailable' : 'Place Order'}
                     </button>
                   </div>
                 </article>
